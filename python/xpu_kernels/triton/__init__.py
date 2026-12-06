@@ -40,13 +40,13 @@ from .. import _levelzero
 
 _levelzero.ensure_headers()  # Triton compiles a launcher per kernel and needs these headers; before the first compile, not after
 
-from . import adaln, attention, geglu, nf4, quantize, rope  # noqa: E402
+from . import adaln, attention, geglu, nf4, quantize, rope, sixbit  # noqa: E402
 from ._gate import Gate
 
 __all__ = ["Gate", "adaln", "attention", "gates", "geglu", "nf4", "quantize", "rope",
-           "set_reference", "status"]
+           "set_reference", "sixbit", "status"]
 
-_MODULES = (rope, adaln, quantize, nf4, geglu, attention)
+_MODULES = (rope, adaln, quantize, nf4, sixbit, geglu, attention)
 
 
 def gates():
@@ -67,7 +67,8 @@ def set_reference(module, fn=None):
     """
     if isinstance(module, str):
         module = {"rope": rope, "adaln": adaln, "quantize": quantize,
-                  "nf4": nf4, "geglu": geglu, "attention": attention}[module]
+                  "nf4": nf4, "sixbit": sixbit, "geglu": geglu,
+                  "attention": attention}[module]
     module.set_reference(fn)
 
 

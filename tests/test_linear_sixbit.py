@@ -1,4 +1,4 @@
-"""Checks for the fused 6-bit linear (work order C1, `temp` home).
+"""Checks for the fused 6-bit linear .
 
 `linear_sixbit` accepts up to 16 activation rows but fuses only 1-8 of them:
 while a model decodes it multiplies one token, or a handful, against each
@@ -18,7 +18,7 @@ import torch.nn.functional as F
 
 from xpu_kernels.triton import sixbit
 
-from reference import random_planes, reference_dequant
+from _sixbit_reference import random_planes, reference_dequant
 
 DEVICE = "xpu"
 GROUP = 32

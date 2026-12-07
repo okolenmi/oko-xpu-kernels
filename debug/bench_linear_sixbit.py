@@ -1,6 +1,6 @@
 """Timing for the fused 6-bit linear against the dequantize-then-matmul path.
 
-C3 of the work order: the four layer shapes and 1, 4 and 16 activation rows,
+The four layer shapes and 1, 4 and 16 activation rows,
 in bfloat16, the dtype the trainer decodes in.  The rate is the fused
 kernel's weight traffic -- ``N*K*(6/8 + 2/group)`` bytes, the two planes and
 one fp16 scale per group -- divided by its time.
@@ -8,7 +8,7 @@ one fp16 scale per group -- divided by its time.
 The two paths are timed in the same loop, one after the other, because this
 card's clock is not locked and blocks timed apart drift against each other.
 
-    PYTHONPATH=python /home/okolenmi/comfy/venv/bin/python temp/sixbit/bench_linear.py
+    PYTHONPATH=python /home/okolenmi/comfy/venv/bin/python debug/bench_linear_sixbit.py
 """
 
 import os
@@ -20,8 +20,8 @@ import torch.nn.functional as F
 
 from xpu_kernels.triton import sixbit
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from reference import random_planes  # noqa: E402
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tests"))
+from _sixbit_reference import random_planes  # noqa: E402
 
 GROUP = 32
 DTYPE = torch.bfloat16

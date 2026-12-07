@@ -1,10 +1,9 @@
-"""Checks for the fused 6-bit dequantizer (work order A1, `temp` home).
+"""Checks for the fused 6-bit dequantizer.
 
-This lives in ``temp/sixbit`` while the trainer repository is still in
-progress, so the work survives; it is written to move unchanged to
-``tests/test_sixbit.py`` once the trainer side settles.  The format is the one
-specified in ``B580-diffusion-training/archive/sixbit-kernels-done.md``: two
-codes per byte in ``q_lo``, four in ``q_hi``, one fp16 scale per ``group``.
+The format is the one the B580-diffusion-training project defines
+(``families/general/quantize/sixbit_backends.py``): two codes per byte in
+``q_lo``, four in ``q_hi``, one fp16 scale per ``group``.  The golden vector in
+``fixtures/sixbit_vector.json`` is byte-identical to that project's.
 
 Every comparison is ``torch.equal`` (bit equality); a tolerance is not a pass
 here, because one wrong bit in a rebuilt weight is a wrong weight.
@@ -18,7 +17,7 @@ import torch
 
 from xpu_kernels.triton import sixbit
 
-from reference import reference_dequant
+from _sixbit_reference import reference_dequant
 
 DEVICE = "xpu"
 

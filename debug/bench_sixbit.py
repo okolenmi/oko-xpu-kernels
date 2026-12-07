@@ -1,12 +1,12 @@
 """Timing for the fused 6-bit dequantizer against the torch chain and NF4.
 
-The work order's A3: `(4096, 14336)`, group 32, bfloat16 output, warm-up then
+`(4096, 14336)`, group 32, bfloat16 output, warm-up then
 the median of at least 50 synchronized runs.  NF4 is timed on the same number
 of parameters, because its kernel is the one this one is compared to; its
 codebook is built once, outside the timed region, which is how a trainer
 holding a frozen base would use it (passing it in is part of `dequant_nf4`).
 
-    PYTHONPATH=python /home/okolenmi/comfy/venv/bin/python temp/sixbit/bench.py
+    PYTHONPATH=python /home/okolenmi/comfy/venv/bin/python debug/bench_sixbit.py
 """
 
 import os
@@ -17,8 +17,8 @@ import torch
 
 from xpu_kernels.triton import nf4, sixbit
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from reference import reference_dequant  # noqa: E402
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tests"))
+from _sixbit_reference import reference_dequant  # noqa: E402
 
 SHAPE = (4096, 14336)
 GROUP = 32

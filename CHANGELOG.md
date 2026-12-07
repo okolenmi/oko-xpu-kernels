@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.5.0 -- 2026-12-07
+
+* **A 6-bit weight format and its kernels** (`xpu_kernels.triton.sixbit`), for frozen weights that must fit a 12 GB card without
+  the quality loss of 4 bits: a signed code per weight in two planes (`q_lo`, two low nibbles per byte; `q_hi`, four 2-bit fields per
+  byte) and one fp16 scale per group of 32/64/128, 0.8125 bytes per weight at group 32. The format is defined by the
+  B580-diffusion-training project (`families/general/quantize/sixbit_backends.py`); `tests/fixtures/sixbit_vector.json` is its
+  golden vector, byte-identical.
+  * `dequant_sixbit(q_lo, q_hi, scale, group, dtype)`: one kernel instead of a torch chain, **bit-exact** against it, gated, with
+    `XPU_KERNELS_NO_SIXBIT=1` as the escape hatch. 4096x14336 to bf16 on the B580: 0.431 ms against 9.007 ms for the torch chain
+    (21x), and 0.378 ms for the NF4 kernel on the same parameter count.
+  * `linear_sixbit(x, q_lo, q_hi, scale, bias, group)`: for up to 16 activation rows, as decoding uses. At 1-8 rows it multiplies
+    straight from the packed planes without writing the dense weight (1.29-4.55x faster than dequantize-then-matmul at one row,
+    1.26-2.49x at four); above 8 rows it runs the dequantize-then-matmul path, which measured faster there, so the entry point
+    never loses to it (parity at 16). Not bit-exact, as a matmul's reduction order is not fixed; checked against a float64 reference
+    (`tests/test_linear_sixbit.py`). Gate `sixbit_linear`, escape hatch `XPU_KERNELS_NO_SIXBIT=1`.
+  * `docs/performance.md` has the tables; `debug/bench_sixbit.py` and `debug/bench_linear_sixbit.py` reproduce them. Most of the
+    new tests need a device and skip without one.
+
 ## 0.4.0 -- 2026-11-17
 
 * **The two gate-safe Triton extensions are now the default.** Importing `xpu_kernels` calls

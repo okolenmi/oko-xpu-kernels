@@ -949,6 +949,40 @@ every step. The fused kernel's only allocation is its output.
 The trainer's side of this is in `docs/nf4-storage-vision.md` in the
 *trainer's* tree (`B580-diffusion-training/docs/`), not here.
 
+## The 6-bit dequantizer and fused linear
+
+`xpu_kernels.triton.sixbit` -- the 6-bit frozen-weight format of the B580-diffusion-training project (two planes, `q_lo` with two
+4-bit codes per byte and `q_hi` with four 2-bit fields per byte, one fp16 scale per group; 0.8125 bytes per weight at group 32).
+
+**Dequantizer** (`dequant_sixbit`), 4096 x 14336 to bf16, group 32, median of 50+ synchronized runs on the B580:
+
+| path | time |
+|---|---|
+| torch chain (unpack, combine, multiply) | 9.007 ms |
+| **fused kernel** | **0.431 ms** (21x) |
+| NF4 kernel, same parameter count | 0.378 ms |
+
+Bit-exact against the chain (`float32(code - 32) * float32(scale)`, one cast), so the gate compares bits. The only allocation is the
+output.
+
+**Fused linear** (`linear_sixbit`), bf16, group 32, speedup over dequantize-then-matmul (above 1.0 is a win), median of 50 interleaved
+runs:
+
+| N x K | M=1 | M=4 | M=16 |
+|---|---|---|---|
+| 4096 x 4096 | 3.05x | 2.35x | 0.97x |
+| 1024 x 4096 | 1.29x | 1.26x | 0.97x |
+| 14336 x 4096 | 4.55x | 2.49x | 1.00x |
+| 4096 x 14336 | 3.89x | 2.12x | 1.00x |
+
+At 1-8 rows a per-row reduction on the vector units reads the packed planes and never writes the dense weight; above 8 rows the entry
+point runs `dequant_sixbit` + `F.linear` (the matrix-unit alternative measured 0.90-1.10x on the big layers and 0.36x on the smallest,
+which is launch bound), so M=16 is the dense time by construction. What made the kernel fast is the load: reading the planes at their
+true byte width (last axis a plain `arange`, so the compiler vectorizes) instead of indexing a packed byte with `k >> 1` raised the
+read rate from 48-83 GB/s to 311-326 GB/s on the same planes; `tl.interleave` puts the nibbles and 2-bit fields back in K order.
+
+Not measured: a model-level speed (tokens per second of a decoding run) and the memory-bandwidth fraction against the card's read floor.
+
 ## The bf16 path: what is left, measured
 
 The question "can bf16 be made faster?" has an answer for each candidate, and

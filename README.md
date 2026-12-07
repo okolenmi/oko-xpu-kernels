@@ -45,6 +45,7 @@ Triton kernels, the C entry points — is in [`docs/api.md`](docs/api.md).
 | INT8 vs BF16, **both paying the activation rotation** | parity, 15-17 % faster at M=1024, and **4× less weight memory** |
 | the row-quantizer (the gradient path) | 4.17 → **0.27 ms**, 9 kernel launches become 1 |
 | the NF4 dequantizer | 20.75 → **0.66 ms** (31×), bit-exact, no scratch |
+| the 6-bit dequantizer | 9.0 → **0.43 ms** (21×) at 4096×14336, bit-exact; fused linear 1.3-4.6× at 1 row |
 | the weight dequantizer (2.17 B parameters) | 215 → **63 ms**, bit-identical |
 | the fused FFN (dequant + activation + quantize in one pass) | **1.2-1.5×** over the unfused INT8 chain, bit-identical |
 | `rms_norm+rope` / `rms_norm+adaLN` | **2.34×** / **1.56×**, bit-exact, differentiable |

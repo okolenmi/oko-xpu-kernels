@@ -240,6 +240,14 @@ A different `num_warps` changes the reduction order and the output; do not
 tune it without re-running the gate.
 
 ```python
+q_lo, q_hi, scale = ...                  # the 6-bit planes of a frozen weight (format: see tests/test_sixbit.py)
+w = kt.sixbit.dequant_sixbit(q_lo, q_hi, scale, 32, torch.bfloat16)   # bit-exact against the torch chain
+y = kt.sixbit.linear_sixbit(x, q_lo, q_hi, scale, bias, 32)           # up to 16 rows; fused at 1-8, never slower than dequantize+matmul
+```
+
+`kt.sixbit.usable(q_lo)` says whether the kernels can run on that tensor; the 6-bit gates are `sixbit_dequant` and `sixbit_linear`.
+
+```python
 y = kt.geglu.geglu(h)                    # SDXL's feed-forward activation, forward and backward
 o = kt.attention.attention(q, k, v)      # [batch, heads, length, head_dim]; differentiable, capturable
 ```

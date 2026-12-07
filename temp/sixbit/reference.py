@@ -1,7 +1,7 @@
 """The exact torch chain the fused 6-bit kernel must reproduce, bit for bit.
 
 Copied from the trainer's specification (``B580-diffusion-training``,
-``docs/tasks/sixbit-kernels.md`` section 2).  The kernels repository must not
+``archive/sixbit-kernels-done.md`` section 2).  The kernels repository must not
 import the trainer, so the tests carry their own copy; the kernel module
 carries a second copy for its self-test probe.
 

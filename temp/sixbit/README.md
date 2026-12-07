@@ -1,6 +1,6 @@
 # Six-bit kernels — temporary work area
 
-The work order is `B580-diffusion-training/docs/tasks/sixbit-kernels.md`.
+The work order is `B580-diffusion-training/archive/sixbit-kernels-done.md` (closed).
 The trainer repository is still in progress, so nothing is written into it: a
 copy of its code lives in `temp/trainer/` (ignored by git; 40 MB, without
 `.git`, `lab-out`, `datasets`, `artifacts`, `output` and `.env`) and every

@@ -3,7 +3,7 @@
 This lives in ``temp/sixbit`` while the trainer repository is still in
 progress, so the work survives; it is written to move unchanged to
 ``tests/test_sixbit.py`` once the trainer side settles.  The format is the one
-specified in ``B580-diffusion-training/docs/tasks/sixbit-kernels.md``: two
+specified in ``B580-diffusion-training/archive/sixbit-kernels-done.md``: two
 codes per byte in ``q_lo``, four in ``q_hi``, one fp16 scale per ``group``.
 
 Every comparison is ``torch.equal`` (bit equality); a tolerance is not a pass
